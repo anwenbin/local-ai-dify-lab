@@ -1,0 +1,307 @@
+{
+  "kind": "app",
+  "version": "0.5.0",
+  "dependencies": [],
+  "app": {
+    "name": "信贷材料完整性检查工作流",
+    "mode": "workflow",
+    "description": "仅限虚构数据，不作贷款审批。",
+    "icon": "📋",
+    "icon_background": "#FFEAD5",
+    "icon_type": "emoji"
+  },
+  "workflow": {
+    "features": {},
+    "environment_variables": [],
+    "conversation_variables": [],
+    "graph": {
+      "nodes": [
+        {
+          "id": "100",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 200
+          },
+          "positionAbsolute": {
+            "x": 0,
+            "y": 200
+          },
+          "width": 244,
+          "height": 100,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "data": {
+            "type": "start",
+            "title": "输入已提交的材料名称",
+            "desc": "",
+            "variables": [
+              {
+                "label": "材料清单（用顿号分隔，仅填虚构材料名）",
+                "variable": "text",
+                "type": "paragraph",
+                "required": true,
+                "max_length": 500
+              }
+            ]
+          }
+        },
+        {
+          "id": "101",
+          "type": "custom",
+          "position": {
+            "x": 310,
+            "y": 200
+          },
+          "positionAbsolute": {
+            "x": 310,
+            "y": 200
+          },
+          "width": 244,
+          "height": 100,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "data": {
+            "type": "code",
+            "title": "提取名称并核对清单",
+            "desc": "",
+            "code_language": "python3",
+            "code": "def main(text: str):\n    required = [\"申请表\", \"模拟身份证明\", \"模拟收入证明\"]\n    items = [s.strip() for s in text.replace(\"、\", \",\").replace(\"，\", \",\").replace(\"\\n\", \",\").split(\",\") if s.strip()]\n    missing = [x for x in required if x not in items]\n    return dict(submitted=\"、\".join(items) or \"无\", missing=\"、\".join(missing) or \"无\",\n                result=\"缺件\" if missing else \"齐全\",\n                advice=\"请补交\" + \"、\".join(missing) if missing else \"转人工核对，仅用于演练，不作审批决定\")\n",
+            "variables": [
+              {
+                "variable": "text",
+                "value_selector": [
+                  "100",
+                  "text"
+                ]
+              }
+            ],
+            "outputs": {
+              "submitted": {
+                "type": "string",
+                "children": null
+              },
+              "missing": {
+                "type": "string",
+                "children": null
+              },
+              "result": {
+                "type": "string",
+                "children": null
+              },
+              "advice": {
+                "type": "string",
+                "children": null
+              }
+            }
+          }
+        },
+        {
+          "id": "102",
+          "type": "custom",
+          "position": {
+            "x": 620,
+            "y": 200
+          },
+          "positionAbsolute": {
+            "x": 620,
+            "y": 200
+          },
+          "width": 244,
+          "height": 100,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "data": {
+            "type": "if-else",
+            "title": "材料是否齐全",
+            "desc": "",
+            "cases": [
+              {
+                "case_id": "true",
+                "id": "true",
+                "logical_operator": "and",
+                "conditions": [
+                  {
+                    "id": "condition",
+                    "comparison_operator": "is",
+                    "value": "齐全",
+                    "varType": "string",
+                    "variable_selector": [
+                      "101",
+                      "result"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "103",
+          "type": "custom",
+          "position": {
+            "x": 930,
+            "y": 100
+          },
+          "positionAbsolute": {
+            "x": 930,
+            "y": 100
+          },
+          "width": 244,
+          "height": 100,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "data": {
+            "type": "end",
+            "title": "提交人工核对",
+            "desc": "",
+            "outputs": [
+              {
+                "variable": "submitted",
+                "value_selector": [
+                  "101",
+                  "submitted"
+                ]
+              },
+              {
+                "variable": "missing",
+                "value_selector": [
+                  "101",
+                  "missing"
+                ]
+              },
+              {
+                "variable": "result",
+                "value_selector": [
+                  "101",
+                  "result"
+                ]
+              },
+              {
+                "variable": "advice",
+                "value_selector": [
+                  "101",
+                  "advice"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "104",
+          "type": "custom",
+          "position": {
+            "x": 930,
+            "y": 340
+          },
+          "positionAbsolute": {
+            "x": 930,
+            "y": 340
+          },
+          "width": 244,
+          "height": 100,
+          "sourcePosition": "right",
+          "targetPosition": "left",
+          "data": {
+            "type": "end",
+            "title": "提示补件",
+            "desc": "",
+            "outputs": [
+              {
+                "variable": "pending_submitted",
+                "value_selector": [
+                  "101",
+                  "submitted"
+                ]
+              },
+              {
+                "variable": "pending_missing",
+                "value_selector": [
+                  "101",
+                  "missing"
+                ]
+              },
+              {
+                "variable": "pending_result",
+                "value_selector": [
+                  "101",
+                  "result"
+                ]
+              },
+              {
+                "variable": "pending_advice",
+                "value_selector": [
+                  "101",
+                  "advice"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e01",
+          "source": "100",
+          "target": "101",
+          "sourceHandle": "source",
+          "targetHandle": "target",
+          "type": "custom",
+          "data": {
+            "sourceType": "start",
+            "targetType": "code",
+            "isInIteration": false,
+            "isInLoop": false
+          }
+        },
+        {
+          "id": "e12",
+          "source": "101",
+          "target": "102",
+          "sourceHandle": "source",
+          "targetHandle": "target",
+          "type": "custom",
+          "data": {
+            "sourceType": "code",
+            "targetType": "if-else",
+            "isInIteration": false,
+            "isInLoop": false
+          }
+        },
+        {
+          "id": "e23",
+          "source": "102",
+          "target": "103",
+          "sourceHandle": "true",
+          "targetHandle": "target",
+          "type": "custom",
+          "data": {
+            "sourceType": "if-else",
+            "targetType": "end",
+            "isInIteration": false,
+            "isInLoop": false
+          }
+        },
+        {
+          "id": "e24",
+          "source": "102",
+          "target": "104",
+          "sourceHandle": "false",
+          "targetHandle": "target",
+          "type": "custom",
+          "data": {
+            "sourceType": "if-else",
+            "targetType": "end",
+            "isInIteration": false,
+            "isInLoop": false
+          }
+        }
+      ],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 0.7
+      }
+    }
+  }
+}
